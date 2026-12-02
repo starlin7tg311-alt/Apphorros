@@ -14,6 +14,7 @@ import { addIcons } from 'ionicons';
 import { add } from 'ionicons/icons';
 import { AhorrosService } from '../../servicios/ahorros.service';
 import { PinchZoomDirective } from '../../gestos/pinch-zoom.directive';
+import { BannerRedComponent } from '../../detector_red/banner-red.component';
 
 @Component({
   selector: 'app-metas',
@@ -23,6 +24,7 @@ import { PinchZoomDirective } from '../../gestos/pinch-zoom.directive';
     DecimalPipe, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent,
     IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonList,
     IonItem, IonLabel, IonProgressBar, IonFab, IonFabButton, IonIcon, PinchZoomDirective,
+    BannerRedComponent,
   ],
 })
 export class MetasPage {

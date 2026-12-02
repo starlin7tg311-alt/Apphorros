@@ -13,6 +13,8 @@ import {
 import { addIcons } from 'ionicons';
 import { add, arrowBack, arrowForward } from 'ionicons/icons';
 import { AhorrosService } from '../../servicios/ahorros.service';
+import { BannerRedComponent } from '../../detector_red/banner-red.component';
+import { OfflineService } from '../../modo_offline/offline.service';
 
 @Component({
   selector: 'app-calendario',
@@ -22,6 +24,7 @@ import { AhorrosService } from '../../servicios/ahorros.service';
     DecimalPipe, FormsModule, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle,
     IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
     IonButton, IonIcon, IonInput, IonList, IonItem, IonLabel, IonFab, IonFabButton,
+    BannerRedComponent,
   ],
 })
 export class CalendarioPage {
@@ -47,7 +50,11 @@ export class CalendarioPage {
   // Ahorros del dia seleccionado
   ahorrosDelDia = computed(() => this.ahorros.ahorrosDelMes().filter((a) => a.fecha === this.fecha()));
 
-  constructor(public ahorros: AhorrosService, private toast: ToastController) {
+  constructor(
+    public ahorros: AhorrosService,
+    private offline: OfflineService,
+    private toast: ToastController,
+  ) {
     addIcons({ add, arrowBack, arrowForward });
   }
 
@@ -59,15 +66,23 @@ export class CalendarioPage {
   /** Guarda el monto en el dia seleccionado (boton FAB) */
   async guardar() {
     const valido = this.monto !== null && this.monto > 0;
+    let mensaje = 'Escribe un monto valido';
+    let color = 'warning';
+
     if (valido) {
-      this.ahorros.agregar(this.fecha(), this.monto as number);
+      const enLinea = await this.offline.guardarAhorro(this.fecha(), this.monto as number);
       this.monto = null;
+      if (enLinea) {
+        mensaje = 'Ahorro guardado';
+        color = 'success';
+      } else {
+        // Mensaje del modo offline
+        mensaje = 'Estás sin conexión, tus datos se guardarán localmente';
+        color = 'warning';
+      }
     }
-    const t = await this.toast.create({
-      message: valido ? 'Ahorro guardado' : 'Escribe un monto valido',
-      duration: 1500,
-      color: valido ? 'success' : 'warning',
-    });
+
+    const t = await this.toast.create({ message: mensaje, duration: 3000, color });
     t.present();
   }
 }

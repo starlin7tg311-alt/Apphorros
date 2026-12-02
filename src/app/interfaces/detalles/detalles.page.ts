@@ -16,6 +16,7 @@ import { close, trash } from 'ionicons/icons';
 import { Ahorro, AhorrosService } from '../../servicios/ahorros.service';
 import { SwipeEliminarComponent } from '../../gestos/swipe-eliminar.component';
 import { simularRecarga } from '../../gestos/pull-refresh';
+import { BannerRedComponent } from '../../detector_red/banner-red.component';
 
 @Component({
   selector: 'app-detalles',
@@ -24,6 +25,7 @@ import { simularRecarga } from '../../gestos/pull-refresh';
     DecimalPipe, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent,
     IonRefresher, IonRefresherContent, IonCard, IonCardHeader, IonCardTitle,
     IonCardSubtitle, IonCardContent, IonList, IonItem, IonLabel, SwipeEliminarComponent,
+    BannerRedComponent,
   ],
 })
 export class DetallesPage {
@@ -38,7 +40,7 @@ export class DetallesPage {
   /** GESTO 2: pull-to-refresh */
   refrescar(evento: RefresherCustomEvent) {
     simularRecarga(evento, async () => {
-      this.ahorros.recargar();
+      await this.ahorros.recargar();
       const t = await this.toast.create({ message: 'Ahorros actualizados', duration: 1200 });
       t.present();
     });

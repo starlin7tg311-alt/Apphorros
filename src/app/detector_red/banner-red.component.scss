@@ -1,0 +1,15 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  background: #2e7d32; /* verde: en linea */
+
+  &.sin-conexion {
+    background: #c62828; /* rojo: sin conexion */
+  }
+}

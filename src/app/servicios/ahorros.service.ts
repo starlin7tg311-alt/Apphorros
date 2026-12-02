@@ -1,12 +1,14 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Storage } from '@ionic/storage-angular';
 
 export interface Ahorro {
   id: number;
   fecha: string; // formato AAAA-MM-DD
   monto: number;
+  sincronizado: boolean; // false = guardado sin conexion, pendiente de enviar
 }
 
-const CLAVE = 'apphorros_ahorros';
+const CLAVE = 'ahorros';
 
 @Injectable({ providedIn: 'root' })
 export class AhorrosService {
@@ -16,7 +18,7 @@ export class AhorrosService {
   ];
 
   // Estado
-  private _ahorros = signal<Ahorro[]>(this.leer());
+  private _ahorros = signal<Ahorro[]>([]);
   mes = signal(new Date().getMonth());
   anio = signal(new Date().getFullYear());
 
@@ -27,6 +29,19 @@ export class AhorrosService {
   });
   totalDelMes = computed(() => this.ahorrosDelMes().reduce((s, a) => s + a.monto, 0));
   totalGeneral = computed(() => this._ahorros().reduce((s, a) => s + a.monto, 0));
+  pendientes = computed(() => this._ahorros().filter((a) => !a.sincronizado));
+
+  /** Se cumple cuando el storage ya cargo los datos guardados */
+  listo: Promise<void>;
+
+  constructor(private storage: Storage) {
+    this.listo = this.iniciar();
+  }
+
+  private async iniciar() {
+    await this.storage.create();
+    this._ahorros.set((await this.storage.get(CLAVE)) ?? []);
+  }
 
   /** Avanza (+1) o retrocede (-1) un mes */
   cambiarMes(delta: number) {
@@ -35,30 +50,31 @@ export class AhorrosService {
     this.anio.set(fecha.getFullYear());
   }
 
-  agregar(fecha: string, monto: number) {
-    this._ahorros.update((lista) => [...lista, { id: Date.now(), fecha, monto }]);
-    this.guardar();
+  async agregar(fecha: string, monto: number, sincronizado: boolean) {
+    await this.listo;
+    this._ahorros.update((lista) => [...lista, { id: Date.now(), fecha, monto, sincronizado }]);
+    await this.guardar();
   }
 
-  eliminar(id: number) {
+  async marcarSincronizado(id: number) {
+    await this.listo;
+    this._ahorros.update((lista) => lista.map((a) => (a.id === id ? { ...a, sincronizado: true } : a)));
+    await this.guardar();
+  }
+
+  async eliminar(id: number) {
+    await this.listo;
     this._ahorros.update((lista) => lista.filter((a) => a.id !== id));
-    this.guardar();
+    await this.guardar();
   }
 
   /** Vuelve a leer los datos guardados (lo usa el pull-to-refresh) */
-  recargar() {
-    this._ahorros.set(this.leer());
+  async recargar() {
+    await this.listo;
+    this._ahorros.set((await this.storage.get(CLAVE)) ?? []);
   }
 
-  // Persistencia simple en localStorage
   private guardar() {
-    localStorage.setItem(CLAVE, JSON.stringify(this._ahorros()));
-  }
-  private leer(): Ahorro[] {
-    try {
-      return JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
-    } catch {
-      return [];
-    }
+    return this.storage.set(CLAVE, this._ahorros());
   }
 }

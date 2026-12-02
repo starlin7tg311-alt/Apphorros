@@ -1,0 +1,6 @@
+@if (red.estado$ | async; as estado) {
+  <div class="banner" [class.sin-conexion]="!estado.connected">
+    <ion-icon [name]="estado.connected ? 'wifi' : 'cloud-offline'"></ion-icon>
+    <span>{{ estado.connected ? 'En línea' : 'Sin conexión' }}</span>
+  </div>
+}
